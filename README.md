@@ -153,6 +153,7 @@ Split CSV into batches.
 ### Prerequisites
 - .NET 9.0 SDK
 - Visual Studio 2022 or VS Code
+- Docker (optional, for containerized deployment)
 
 ### Installation
 
@@ -174,6 +175,52 @@ Split CSV into batches.
 
 - **Swagger UI**: `http://localhost:5183`
 - **OpenAPI Spec**: `http://localhost:5183/swagger/v1/swagger.json`
+- **Health Check**: `http://localhost:5183/health`
+
+## 🚢 Production Deployment
+
+### Environment Configuration
+
+1. Copy `.env.example` to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Configure environment variables in `.env`:
+   - `Cors__AllowedOrigins`: Comma-separated list of allowed CORS origins (leave empty for dev)
+   - `RateLimit__PermitLimit`: Maximum requests per window (default: 100)
+   - `RateLimit__Window`: Time window in seconds (default: 60)
+
+### Docker Deployment
+
+1. Build the Docker image:
+   ```bash
+   docker build -t csvprocessorapi:latest .
+   ```
+
+2. Run the container:
+   ```bash
+   docker run -d -p 8080:8080 \
+     -e Cors__AllowedOrigins="https://yourdomain.com" \
+     -e RateLimit__PermitLimit=100 \
+     -e RateLimit__Window=60 \
+     --name csvprocessorapi \
+     csvprocessorapi:latest
+   ```
+
+3. Check health:
+   ```bash
+   curl http://localhost:8080/health
+   ```
+
+### Production Features
+
+- ✅ **Rate Limiting**: IP-based rate limiting (100 requests per 60 seconds by default)
+- ✅ **CORS Protection**: Configurable allowed origins for production
+- ✅ **Error Handling**: Global exception handling with environment-aware error messages
+- ✅ **Health Checks**: `/health` endpoint for monitoring and load balancers
+- ✅ **Structured Logging**: JSON logging in production for log aggregation
+- ✅ **Docker Support**: Multi-stage Dockerfile for optimized images
 
 ## 🔌 Power Automate Integration
 
@@ -209,7 +256,9 @@ Split CSV into batches.
 
 ## 🌐 CORS
 
-CORS is configured to allow all origins, methods, and headers for Power Automate integration.
+CORS is configurable:
+- **Development**: Allows all origins for easy testing
+- **Production**: Configure allowed origins via `Cors:AllowedOrigins` in appsettings.Production.json or environment variables
 
 ## 📝 Notes
 
@@ -217,6 +266,14 @@ CORS is configured to allow all origins, methods, and headers for Power Automate
 - Date formats use MM/dd/yyyy for consistency
 - File parsing handles headers automatically
 - Error responses include descriptive error messages
+- Production builds suppress detailed error messages for security
+
+## 🔒 Security Features
+
+- **Rate Limiting**: Protects against API abuse (configurable per environment)
+- **CORS**: Restrict origins in production
+- **Error Masking**: Generic error messages in production
+- **Health Checks**: Monitor API availability without exposing internal details
 
 ## 🤝 Contributing
 
